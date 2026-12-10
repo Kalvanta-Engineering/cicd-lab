@@ -1,26 +1,16 @@
-# CI/CD Lab Starter
+# CI/CD Lab
 
-A small Express and TypeScript app for the CI/CD workflow. Use this  with automated testing, GitHub Actions, and deployment to Render or other deployments platforms.
-
-The starter includes a home page, a health endpoint, and a passing health endpoint test.I will add the combined `verify` script, GitHub Actions workflow, and version endpoint during the course.
+A small Express and TypeScript app with a working CI/CD pipeline. Pull requests are verified by GitHub Actions, and the app is deployed to Render.
 
 ## Requirements
 
-- Node.js 24 and npm
+- Node.js 24 (see `.nvmrc`) and npm
 - Git
-- GitHub and Render accounts for the deployment sections
 
 ## Get started
 
-
 ```bash
-cd cicd-lab
 npm ci
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
@@ -35,29 +25,22 @@ Stop the server with Ctrl+C.
 ## Scripts
 
 - `npm run dev`: start the development server with automatic restarts.
-- `npm run typecheck`: check TypeScript without generating output.
-- `npm test`: run the health endpoint test. The test starts and stops its own server.
+- `npm run typecheck`: type-check the app and the tests without generating output.
+- `npm test`: run every `test/**/*.test.ts` file. Tests start and stop their own server.
 - `npm run build`: compile the app into `dist`.
 - `npm start`: run the compiled app after building it.
+- `npm run audit:deps`: fail on high or critical vulnerabilities in production dependencies.
+- `npm run verify`: run all of the checks above. This is the same command CI runs.
 
-## Start the repository
+## Continuous integration
 
-These commands use Bash or Zsh. On Windows, use Git Bash.
-
-```bash
-rm -rf .git
-git init -b main
-git add .
-git commit -m "feat: add CI/CD lab starter"
-```
-
-Create an empty `cicd-lab` repository on GitHub without a README, license, or gitignore. Replace `YOUR_USERNAME` below with your GitHub username:
-
-```bash
-git remote add origin https://github.com/YOUR_USERNAME/cicd-lab.git
-git push -u origin main
-```
+`.github/workflows/ci.yml` runs `npm ci` and `npm run verify` on every pull request to `main` and on every push to `main`. Run `npm run verify` locally before opening a pull request.
 
 ## Configuration
 
-The server uses port `3000` unless `PORT` is set. The home page displays `APP_VERSION`, defaulting to `development`. Neither variable is required to run the starter locally.
+| Variable      | Default       | Purpose                              |
+| ------------- | ------------- | ------------------------------------ |
+| `PORT`        | `3000`        | Port the server listens on.          |
+| `APP_VERSION` | `development` | Version shown on the home page.      |
+
+Neither variable is required to run the app locally.
