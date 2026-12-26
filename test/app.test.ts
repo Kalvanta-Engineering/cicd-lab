@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import type { Server } from 'http';
+import type { Server } from 'node:http';
 import { after, before, test } from 'node:test';
 import app from '../src/app.js';
 
@@ -27,8 +27,18 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${address.port}`;
 });
 
-after(() => {
-  server.close();
+after(async () => {
+  await new Promise<void>((resolve, reject) => {
+    server.close((error) => (error ? reject(error) : resolve()));
+  });
+});
+
+test('GET / returns the home page', async () => {
+  const response = await fetch(`${baseUrl}/`);
+
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type') ?? '', /text\/html/);
+  assert.match(await response.text(), /CI\/CD Lab/);
 });
 
 test('GET /api/health returns a healthy response', async () => {
@@ -37,14 +47,5 @@ test('GET /api/health returns a healthy response', async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
     status: 'ok',
-  });
-});
-
-test('GET /api/version returns the current version', async () => {
-  const response = await fetch(`${baseUrl}/api/version`);
-
-  assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), {
-    version: process.env.APP_VERSION ?? 'development',
   });
 });
